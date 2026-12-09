@@ -26,7 +26,7 @@ else
 end
 
 local Embeds = {'RegisterTutorials', 'TriggerTutorial', 'ResetTutorials', 'GetTutorials'}
-local IsClassic = WOW_PROJECT_ID == WOW_PROJECT_CLASSIC
+local IsClassic = WOW_PROJECT_ID ~= WOW_PROJECT_MAINLINE and WOW_PROJECT_ID ~= 18
 
 
 --[[ Internal Logic ]]--
@@ -42,44 +42,22 @@ local function UpdateFrame(frame, i)
 		frame.data.onShow(frame.data, i)
 	end
 
-	-- Title
-	local content = frame.content or frame
-	local title = frame.TitleText or frame.TitleContainer.TitleText
-	title:SetText(data.title or frame.data.title)
-
-	-- Content
-	local textY = data.textY or 20
-	local imageY = data.imageY or 40
-	if not IsClassic then
-		imageY = max(0, imageY - 24)
-	end
-
+	-- Text
 	local widget = data.frame
-	local widgetY = imageY + (data.image and data.imageH + 12 or 0)
+	local textY = data.textY or 20
 	local width = data.size and data.size[1] or max(IsClassic and 350 or 450,
 	              (widget and widget:GetWidth() or 0) + (IsClassic and 24 or 34))
 
-	frame.text:SetPoint('BOTTOM', content, 0, textY + (IsClassic and 30 or 0))
-	frame.text:SetFontObject(frame.data.font or GameFontHighlight)
-	frame.text:SetWidth(max(1, width - (data.textX or 30) * 2))
-	frame.text:SetText(data.text)
-
-	local height = data.size and data.size[2] or max(160,
-			(data.height or (data.image and 220 or 100))
-			+ (data.image and 42 or 6)
-			+ (widget and widget:GetHeight() or 0)
-			+ (data.text and frame.text:GetHeight() + textY or 0))
-
-	frame:ClearAllPoints()
-	frame:SetPoint(data.point or 'CENTER', data.anchor or UIParent, data.relPoint or data.point or 'CENTER', data.x or 0, data.y or 0)
-	frame:SetSize(width, height)
-	frame:Show()
-	frame.i = i
+	frame.Text:SetPoint('BOTTOM', frame.Content, 0, textY + (IsClassic and 30 or 0))
+	frame.Text:SetFontObject(data.font or frame.data.font or GameFontHighlight)
+	frame.Text:SetWidth(max(1, width - (data.textX or 30) * 2))
+	frame.Text:SetText(data.text)
 
 	-- Image
+	local imageY = max(0, (data.imageY or 40) - (IsClassic and 0 or 24))
 	if data.image then
-		local img = frame.image or content:CreateTexture()
-		img:SetPoint('TOP', content, data.imageX or 0, -imageY)
+		local img = frame.image or frame.Content:CreateTexture()
+		img:SetPoint('TOP', frame.Content, data.imageX or 0, -imageY)
 		img:SetSize(data.imageW or 0, data.imageH or 0)
 		img:SetTexture(data.image)
 		img:Show()
@@ -89,30 +67,72 @@ local function UpdateFrame(frame, i)
 		frame.image:Hide()
 	end
 
-	-- Custom Frame
+	-- Custom Content
+	if widget then
+		widget:ClearAllPoints()
+		widget:SetParent(frame.Content)
+		widget:Show()
+
+		if data.image then
+			widget:SetPoint('TOP', frame.image, 'BOTTOM', -(data.imageX or 0), -12)
+		else
+			widget:SetPoint('TOP', frame.Content, 0, -imageY)
+		end
+	end
+
 	if frame.widget and frame.widget ~= widget then
 		frame.widget:Hide()
 	end
 	frame.widget = widget
 
-	if widget then
-		widget:ClearAllPoints()
-		widget:SetParent(content)
-		widget:SetPoint('TOP', content, 0, -widgetY)
-		widget:Show()
+	-- Bottom Bar
+	local flat = frame.data.flat
+	local buttonY = IsClassic and 2 or flat and 6 or 5
+
+	frame.PageNumber:SetFormattedText('%d of %d', i, #frame.data)
+	frame.Next:SetPoint('BOTTOMRIGHT', frame, IsClassic and -4 or flat and -8 or -6, buttonY)
+	frame.Prev:SetPoint('BOTTOMLEFT', frame, IsClassic and 4 or flat and 12 or 10, buttonY)
+	frame.Next:SetShown(i < (frame.unlocked or 0))
+	frame.Prev:SetShown(i > 1)
+
+	-- Frame
+	local baseHeight = data.height
+		or (IsClassic and (data.image and 220 or 100)
+			or (data.image and 252 or 86))
+
+	local height = data.size and data.size[2] or max(data.height or 160,
+		baseHeight + (widget and widget:GetHeight() or 0)
+		           + (data.text and frame.Text:GetHeight() + textY or 0))
+
+	local position = {
+		point = data.point or 'CENTER',
+		anchor = data.anchor or UIParent,
+		relPoint = data.relPoint or data.point or 'CENTER',
+		x = data.x or 0, y = data.y or 0}
+
+	if not frame.pagePosition or not tCompare(position, frame.pagePosition) then
+		frame:ClearAllPoints()
+		frame:SetPoint(position.point, position.anchor, position.relPoint, position.x, position.y)
 	end
+
+	frame.TitleContainer.TitleText:SetText(data.title or frame.data.title)
+	frame.Inset:SetShown(IsClassic or not flat)
+	frame.pagePosition = position
+	frame:SetSize(width, height)
+	frame:Show()
+	frame.i = i
 
 	-- Shine
 	if data.shine then
-		frame.shine:ClearAllPoints()
-		frame.shine:SetParent(data.shine)
-		frame.shine:SetPoint('BOTTOMRIGHT', data.shineRight or 0, data.shineBottom or 0)
-		frame.shine:SetPoint('TOPLEFT', data.shineLeft or 0, data.shineTop or 0)
-		frame.shine:Show()
-		frame.flash:Play()
+		frame.Shine:ClearAllPoints()
+		frame.Shine:SetParent(data.shine)
+		frame.Shine:SetPoint('BOTTOMRIGHT', data.shineRight or 0, data.shineBottom or 0)
+		frame.Shine:SetPoint('TOPLEFT', data.shineLeft or 0, data.shineTop or 0)
+		frame.Shine:Show()
+		frame.Flash:Play()
 	else
-		frame.flash:Stop()
-		frame.shine:Hide()
+		frame.Flash:Stop()
+		frame.Shine:Hide()
 	end
 
 	-- Save
@@ -121,15 +141,13 @@ local function UpdateFrame(frame, i)
 		local table = frame.data.key and frame.data.savedvariable or _G
 		table[sv] = max(i, table[sv] or 0)
 	end
-
-	-- Buttons
-	frame.next:SetShown(i < (frame.unlocked or 0))
-	frame.prev:SetShown(i > 1)
 end
 
 local function NewButton(frame, name, direction)
-	local button = CreateFrame('Button', nil, frame, not IsClassic and 'SharedButtonTemplate')
+	local template = not IsClassic and 'SharedButtonTemplate'
+	local button = CreateFrame('Button', nil, frame.Content, template)
 	local label = _G[strupper(name)]
+
 	if IsClassic then
 		local text = button:CreateFontString(nil, nil, 'GameFontHighlightSmall')
 		text:SetText(label)
@@ -141,7 +159,6 @@ local function NewButton(frame, name, direction)
 		end
 
 		local textures = 'Interface\\Buttons\\UI-SpellbookIcon-%sPage-%s'
-		button:SetPoint(direction < 0 and 'BOTTOMLEFT' or 'BOTTOMRIGHT', -4 * direction, 2)
 		button:SetHighlightTexture('Interface\\Buttons\\UI-Common-MouseHilight')
 		button:SetDisabledTexture(textures:format(name, 'Disabled'))
 		button:SetPushedTexture(textures:format(name, 'Down'))
@@ -150,7 +167,6 @@ local function NewButton(frame, name, direction)
 	else
 		button:SetText(label)
 		button:SetWidth(max(80, button:GetFontString():GetStringWidth() + 24))
-		button:SetPoint(direction < 0 and 'BOTTOMLEFT' or 'BOTTOMRIGHT', 2 - 10 * direction, 6)
 	end
 
 	button:SetScript('OnClick', function()
@@ -164,16 +180,23 @@ end
 local function NewFrame()
 	local template = IsClassic and 'ButtonFrameTemplate' or 'DefaultPanelFlatTemplate'
 	local frame = CreateFrame('Frame', 'CustomTutorials'..Lib.numFrames, UIParent, template)
-	frame:HookScript('OnShow', function() PlaySound(SOUNDKIT.TUTORIAL_POPUP) end)
+	frame:HookScript('OnShow', function() PlaySound(39517) end)
 	frame:SetFrameStrata('DIALOG')
 	frame:SetClampedToScreen(true)
 	frame:EnableMouse(true)
 	frame:SetToplevel(true)
+	frame:SetMovable(true)
 	frame:SetWidth(350)
 	frame:SetScript('OnHide', function()
-		frame.flash:Stop()
-		frame.shine:Hide()
+		frame:StopMovingOrSizing()
+		frame.Flash:Stop()
+		frame.Shine:Hide()
 	end)
+
+	frame.TitleContainer:SetScript('OnDragStop', function() frame:StopMovingOrSizing() end)
+	frame.TitleContainer:SetScript('OnDragStart', function() frame:StartMoving() end)
+	frame.TitleContainer:RegisterForDrag('LeftButton')
+	frame.TitleContainer:EnableMouse(true)
 
 	if IsClassic then
 		local header = frame.NineSlice or frame
@@ -198,21 +221,31 @@ local function NewFrame()
 		middle:SetPoint('TOPRIGHT', right, 'TOPLEFT')
 
 		frame.Inset:SetPoint('TOPLEFT', 4, -23)
-		frame.Inset.Bg:SetColorTexture(0,0,0)
+		frame.Content = frame
 	else
-		frame.content = CreateFrame('Frame', nil, frame)
-		frame.content:SetPoint('TOPLEFT', 4, -60)
-		frame.content:SetPoint('BOTTOMRIGHT', -6, 32)
-
 		frame.CloseButton = CreateFrame('Button', nil, frame, 'UIPanelCloseButtonDefaultAnchors')
+		frame.Inset = CreateFrame('Frame', nil, frame, 'InsetFrameTemplate')
+		frame.Inset:SetPoint('BOTTOMRIGHT', -6, 32)
+		frame.Inset:SetPoint('TOPLEFT', 6, -26)
+
+		local footer = frame.Inset:CreateTexture(nil, 'BACKGROUND')
+		footer:SetTexture('Interface\\FrameGeneral\\UI-Background-Rock', 'REPEAT', 'REPEAT')
+		footer:SetPoint('TOPLEFT', frame.Inset, 'BOTTOMLEFT')
+		footer:SetPoint('BOTTOMRIGHT', frame, -6, 6)
+		footer:SetHorizTile(true)
+		footer:SetVertTile(true)
+
+		frame.Content = CreateFrame('Frame', nil, frame)
+		frame.Content:SetPoint('BOTTOMRIGHT', -6, 44)
+		frame.Content:SetPoint('TOPLEFT', 4, -42)
+		frame.Content:Raise()
 	end
 
-	local content = frame.content or frame
-	local text = content:CreateFontString(nil, nil, 'GameFontHighlight')
+	local text = frame.Content:CreateFontString(nil, nil, 'GameFontHighlight')
 	text:SetJustifyH('LEFT')
 
 	local shine = CreateFrame('Frame', nil, UIParent, BackdropTemplateMixin and 'BackdropTemplate')
-	shine:SetBackdrop({edgeFile = 'Interface\\TutorialFrame\\UI-TutorialFrame-CalloutGlow', edgeSize = 16})
+	shine:SetBackdrop{edgeFile = 'Interface\\TutorialFrame\\UI-TutorialFrame-CalloutGlow', edgeSize = 16}
 
 	local flash = shine:CreateAnimationGroup()
 	flash:SetLooping('BOUNCE')
@@ -226,9 +259,12 @@ local function NewFrame()
 		select(i, shine:GetRegions()):SetBlendMode('ADD')
 	end
 
-	frame.text, frame.shine, frame.flash = text, shine, flash
-	frame.prev = NewButton(frame, 'Prev', -1)
-	frame.next = NewButton(frame, 'Next', 1)
+	frame.Text, frame.Shine, frame.Flash = text, shine, flash
+	frame.Inset.Bg:SetColorTexture(0, 0, 0, 1)
+	frame.PageNumber = frame.Content:CreateFontString(nil, 'OVERLAY', 'GameFontHighlightSmall')
+	frame.PageNumber:SetPoint('CENTER', frame, 'BOTTOM', 0, IsClassic and 15 or 17)
+	frame.Prev = NewButton(frame, 'Prev', -1)
+	frame.Next = NewButton(frame, 'Next', 1)
 
 	Lib.numFrames = Lib.numFrames + 1
 	return frame
@@ -276,6 +312,7 @@ function Lib:ResetTutorials()
 			table[sv] = false
 		end
 
+		frame.pagePosition = nil
 		frame:Hide()
 	end
 end
