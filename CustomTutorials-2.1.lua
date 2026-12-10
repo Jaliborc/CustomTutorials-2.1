@@ -17,7 +17,7 @@ You should have received a copy of the GNU General Public License
 along with CustomTutorials. If not, see <http://www.gnu.org/licenses/>.
 --]]
 
-local Lib = LibStub:NewLibrary('CustomTutorials-2.1', 16)
+local Lib = LibStub:NewLibrary('CustomTutorials-2.1', 17)
 if Lib then
 	Lib.numFrames = Lib.numFrames or 1
 	Lib.frames = Lib.frames or {}
@@ -96,10 +96,7 @@ local function UpdateFrame(frame, i)
 	frame.Prev:SetShown(i > 1)
 
 	-- Frame
-	local baseHeight = data.height
-		or (IsClassic and (data.image and 220 or 100)
-			or (data.image and 252 or 86))
-
+	local baseHeight = data.height or (data.image and 220 or 100)
 	local height = data.size and data.size[2] or max(data.height or 160,
 		baseHeight + (widget and widget:GetHeight() or 0)
 		           + (data.text and frame.Text:GetHeight() + textY or 0))
