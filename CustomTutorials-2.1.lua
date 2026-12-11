@@ -17,7 +17,7 @@ You should have received a copy of the GNU General Public License
 along with CustomTutorials. If not, see <http://www.gnu.org/licenses/>.
 --]]
 
-local Lib = LibStub:NewLibrary('CustomTutorials-2.1', 18)
+local Lib = LibStub:NewLibrary('CustomTutorials-2.1', 19)
 if Lib then
 	Lib.numFrames = Lib.numFrames or 1
 	Lib.frames = Lib.frames or {}
@@ -184,6 +184,7 @@ local function NewFrame()
 	frame:SetMovable(true)
 	frame:SetWidth(350)
 	frame:SetScript('OnHide', function()
+		PlaySound(SOUNDKIT.IG_CHARACTER_INFO_CLOSE)
 		frame:StopMovingOrSizing()
 		frame.Flash:Stop()
 		frame.Shine:Hide()
