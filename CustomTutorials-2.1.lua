@@ -17,7 +17,7 @@ You should have received a copy of the GNU General Public License
 along with CustomTutorials. If not, see <http://www.gnu.org/licenses/>.
 --]]
 
-local Lib = LibStub:NewLibrary('CustomTutorials-2.1', 17)
+local Lib = LibStub:NewLibrary('CustomTutorials-2.1', 18)
 if Lib then
 	Lib.numFrames = Lib.numFrames or 1
 	Lib.frames = Lib.frames or {}
@@ -140,10 +140,9 @@ local function UpdateFrame(frame, i)
 	end
 end
 
-local function NewButton(frame, name, direction)
+local function NewButton(frame, id, label, direction)
 	local template = not IsClassic and 'SharedButtonTemplate'
 	local button = CreateFrame('Button', nil, frame.Content, template)
-	local label = _G[strupper(name)]
 
 	if IsClassic then
 		local text = button:CreateFontString(nil, nil, 'GameFontHighlightSmall')
@@ -157,9 +156,9 @@ local function NewButton(frame, name, direction)
 
 		local textures = 'Interface\\Buttons\\UI-SpellbookIcon-%sPage-%s'
 		button:SetHighlightTexture('Interface\\Buttons\\UI-Common-MouseHilight')
-		button:SetDisabledTexture(textures:format(name, 'Disabled'))
-		button:SetPushedTexture(textures:format(name, 'Down'))
-		button:SetNormalTexture(textures:format(name, 'Up'))
+		button:SetDisabledTexture(textures:format(id, 'Disabled'))
+		button:SetPushedTexture(textures:format(id, 'Down'))
+		button:SetNormalTexture(textures:format(id, 'Up'))
 		button:SetSize(26, 26)
 	else
 		button:SetText(label)
@@ -260,8 +259,8 @@ local function NewFrame()
 	frame.Inset.Bg:SetColorTexture(0, 0, 0, 1)
 	frame.PageNumber = frame.Content:CreateFontString(nil, 'OVERLAY', 'GameFontHighlightSmall')
 	frame.PageNumber:SetPoint('CENTER', frame, 'BOTTOM', 0, IsClassic and 15 or 17)
-	frame.Prev = NewButton(frame, 'Prev', -1)
-	frame.Next = NewButton(frame, 'Next', 1)
+	frame.Prev = NewButton(frame, 'Prev', PREVIOUS, -1)
+	frame.Next = NewButton(frame, 'Next', NEXT, 1)
 
 	Lib.numFrames = Lib.numFrames + 1
 	return frame
