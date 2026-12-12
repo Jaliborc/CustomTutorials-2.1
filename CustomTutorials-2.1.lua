@@ -45,19 +45,18 @@ local function UpdateFrame(frame, i)
 	-- Text
 	local widget = data.frame
 	local textY = data.textY or 20
-	local width = data.size and data.size[1] or max(IsClassic and 350 or 450,
-	              (widget and widget:GetWidth() or 0) + (IsClassic and 24 or 34))
+	local width = data.size and data.size[1] or max(350, (widget and widget:GetWidth() or 0) + 24)
 
-	frame.Text:SetPoint('BOTTOM', frame.Content, 0, textY + (IsClassic and 30 or 0))
+	frame.Text:SetPoint('BOTTOM', frame, 0, textY + 30)
 	frame.Text:SetFontObject(data.font or frame.data.font or GameFontHighlight)
 	frame.Text:SetWidth(max(1, width - (data.textX or 30) * 2))
 	frame.Text:SetText(data.text)
 
 	-- Image
-	local imageY = max(0, (data.imageY or 40) - (IsClassic and 0 or 24))
+	local imageY = max(0, data.imageY or 40)
 	if data.image then
 		local img = frame.image or frame.Content:CreateTexture()
-		img:SetPoint('TOP', frame.Content, data.imageX or 0, -imageY)
+		img:SetPoint('TOP', frame, data.imageX or 0, -imageY)
 		img:SetSize(data.imageW or 0, data.imageH or 0)
 		img:SetTexture(data.image)
 		img:Show()
@@ -76,7 +75,7 @@ local function UpdateFrame(frame, i)
 		if data.image then
 			widget:SetPoint('TOP', frame.image, 'BOTTOM', -(data.imageX or 0), -12)
 		else
-			widget:SetPoint('TOP', frame.Content, 0, -imageY)
+			widget:SetPoint('TOP', frame, 0, -imageY)
 		end
 	end
 
