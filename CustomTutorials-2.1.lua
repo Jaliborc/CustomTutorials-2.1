@@ -204,15 +204,15 @@ local function NewFrame()
 			slice:SetHeight(80)
 		end
 
-		left:SetTexCoord(1/512, 80/512, 1/512, 80/512)
+		left:SetTexCoord(0.002, 0.1563, 0.002, 0.1563)
 		left:SetPoint('TOPLEFT', -13, 13)
 		left:SetWidth(79)
 
-		right:SetTexCoord(330/512, 364/512, 1/512, 80/512)
+		right:SetTexCoord(0.6445, 0.7109, 0.0020, 0.1563)
 		right:SetPoint('TOPRIGHT', 0, 13)
 		right:SetWidth(34)
 
-		middle:SetTexCoord(80/512, 330/512, 1/512, 80/512)
+		middle:SetTexCoord(0.1563, 0.6445, 0.0020, 0.1563)
 		middle:SetPoint('TOPLEFT', left, 'TOPRIGHT')
 		middle:SetPoint('TOPRIGHT', right, 'TOPLEFT')
 
