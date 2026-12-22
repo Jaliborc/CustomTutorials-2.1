@@ -4,16 +4,19 @@
 [![Paypal](http://img.shields.io/badge/donate-paypal-1d3fe5)](https://www.paypal.me/jaliborc)
 [![Discord](http://img.shields.io/badge/discuss-discord-5865F2)](https://bit.ly/discord-jaliborc)
 
-# CustomTutorials-2.1
+# CustomTutorials-2.1 🎓
 
-A library that makes creating interactive tutorials for World of Warcraft addons extremely simple. The library adapts the window and navigation controls to each game version, such as using a modern panel on Forever and a Classic-style tutorial header and arrow buttons on Vanilla.
+**A library that makes creating interactive tutorials for World of Warcraft addons extremely simple.**
 
-Each page can have any content you want, but also comes with features that make displaying text, images, or a pulsing focus around a UI element extremely simple. Your addon decides when to unlock each page, and the library can save the player's progress between sessions.
+Each page supports arbitrary content, with built-in options for text, images, or a pulsing highlight around a target UI element.
+Your addon controls when each page unlocks, and the library can save the player's progress between sessions.
 
-<p align="center"><br><img src="https://cdn.jsdelivr.net/gh/Jaliborc/CustomTutorials-2.1@web/pettracker-mists.webp" alt="" width="600px">
-<br><em>PetTracker in Mists of Pandaria Classic</em></p>
-<p align="center"><img src="https://cdn.jsdelivr.net/gh/Jaliborc/CustomTutorials-2.1@0eeb3f174f8c7a1ee54f62b510d836f094ae8956/scrap2.webp" alt="" width="600px">
-<br><em>Scrap2 in Forever</em></p>
+The library adapts the window and navigation controls to the game version, such as showing a modern panel in Forever, or the traditional portrait frame and arrow buttons in Classic.
+
+<p align="center"><br><img src="https://cdn.jsdelivr.net/gh/Jaliborc/CustomTutorials-2.1@web/pettracker-mists.webp">
+<br><em><a href="https://github.com/Jaliborc/PetTracker">PetTracker</a> in Mists of Pandaria Classic</em></p>
+<p align="center"><img src="https://cdn.jsdelivr.net/gh/Jaliborc/CustomTutorials-2.1@0eeb3f174f8c7a1ee54f62b510d836f094ae8956/scrap2.webp">
+<br><em><a href="https://github.com/Jaliborc/Scrap">Scrap2</a> in WoW Forever</em></p>
 
 ## Getting Started
 
@@ -112,5 +115,5 @@ Tutorials.TriggerTutorial('MyAddon', 2) -- Unlock both pages so the player can u
 
 The example assumes that `## SavedVariables: MySavedVars` is a table in your addon's TOC, while `MyButton` and `MyOptions` are frames you've created.  The library will store user progress in `MySavedVars.gettingStarted`.
 
-## :warning: Reminder
-If you use CustomTutorials in your addon, please list it as a dependency on CurseForge. It's a big help! :+1:
+## 🙏 Reminder
+If you use CustomTutorials in your addon, please list it as a dependency on CurseForge. It's a big help! 👍
